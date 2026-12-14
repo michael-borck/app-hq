@@ -254,7 +254,10 @@ jobs:
             unsigned.
           releaseDraft: true
           prerelease: false
-          includeUpdaterJson: ${{ inputs.updater }}
+          # latest.json is written once, in finalize. When every platform job
+          # writes it, two that finish together collide: one fails, or one
+          # job's entries are lost without a word.
+          uploadUpdaterJson: false
           args: ${{ matrix.args }}
 
       - name: Verify macOS signature
@@ -372,6 +375,24 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Fetch the release scripts
+        if: inputs.updater
+        uses: actions/checkout@v5
+        with:
+          repository: michael-borck/app-hq
+          ref: main
+          sparse-checkout: scripts
+          path: app-hq
+
+      # Every platform's installers and signatures are on the draft by now, so
+      # the updater's file can be written in one go. A missing signature stops
+      # the release here, before anyone is offered a broken update.
+      - name: Write latest.json for the updater
+        if: inputs.updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node app-hq/scripts/compose-latest-json.mjs "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+
       - name: Publish the draft release
         env:
           GH_TOKEN: ${{ github.token }}
