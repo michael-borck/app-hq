@@ -280,6 +280,14 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 ```
 
+With `updater: true` the platform jobs upload their installers and `.sig`
+files only. The `finalize` job then writes `latest.json` once, with
+`scripts/compose-latest-json.mjs`, and publishes the release. The jobs used to
+write `latest.json` themselves, and two that finished in the same second
+collided: one failed with "Not Found" (Cartwright v0.3.0), or a platform was
+left out of the file without a word. To check a release by hand:
+`node scripts/compose-latest-json.mjs owner/repo v1.2.3 --check`.
+
 `secrets: inherit` only works within the same organization or enterprise. Use the
 named mapping for `retroverse-studios` or any other owner.
 
