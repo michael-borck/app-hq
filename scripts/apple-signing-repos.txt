@@ -32,6 +32,7 @@ michael-borck/slide-stream tauri
 michael-borck/sartor tauri
 michael-borck/venture-lab tauri
 michael-borck/video-to-guide tauri
+michael-borck/panelwright tauri
 michael-borck/tavola tauri
 retroverse-studios/astron tauri     # has its own TAURI_SIGNING_PRIVATE_KEY
 retroverse-studios/cartwright tauri # has its own TAURI_SIGNING_PRIVATE_KEY
