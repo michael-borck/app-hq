@@ -236,8 +236,8 @@ up a later workflow or notarization change; cut a new patch tag instead.
 The fleet implementation is in
 [`michael-borck/app-hq`](https://github.com/michael-borck/app-hq):
 
-- `tauri-release.yml` — tag push runs preflight → macOS arm64/Intel, Ubuntu
-  22.04, Windows → API-key signing/notarization → draft release → publish.
+- `tauri-release.yml` — tag push runs preflight → draft release → macOS arm64/Intel, Ubuntu
+  22.04, Windows → API-key signing/notarization → check → publish.
   Manual dispatch runs **notarize-check only**.
 - `apple-signing` — validates the canonical secrets and writes the `.p8` to
   `~/.appstoreconnect/private_keys`.
@@ -279,6 +279,13 @@ jobs:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 ```
+
+The `draft` job makes one draft release before the builds start, and each build
+adds its files to it by id. `finalize` publishes it only if there is one release
+for the tag, with a file for every platform in the matrix. tauri-action used to
+make the release, and two builds that finished in the same second each made one:
+Panelwright v0.1.1 went out with half its files. To check a release by hand:
+`node scripts/draft-release.mjs check owner/repo v1.2.3`.
 
 With `updater: true` the platform jobs upload their installers and `.sig`
 files only. The `finalize` job then writes `latest.json` once, with
